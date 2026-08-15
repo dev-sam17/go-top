@@ -2,10 +2,8 @@ package ui
 
 import (
 	"fmt"
-	"math"
 
 	"github.com/mum4k/termdash/cell"
-	"github.com/mum4k/termdash/widgets/gauge"
 	"github.com/mum4k/termdash/widgets/linechart"
 	"github.com/mum4k/termdash/widgets/text"
 
@@ -17,11 +15,10 @@ const gpuHistoryLen = 60
 
 // GPUPanel holds the widgets for the GPU panel.
 type GPUPanel struct {
-	Chart       *linechart.LineChart
-	VRAMBar     *gauge.Gauge
-	InfoText    *text.Text
-	history     []float64
-	available   bool
+	Chart     *linechart.LineChart
+	InfoText  *text.Text
+	history   []float64
+	available bool
 }
 
 // NewGPUPanel creates a new GPU panel.
@@ -40,11 +37,6 @@ func NewGPUPanel() (*GPUPanel, error) {
 		return nil, err
 	}
 
-	p.VRAMBar, err = gauge.New(gauge.Height(1), gauge.Color(theme.Blue), gauge.HideTextProgress())
-	if err != nil {
-		return nil, err
-	}
-
 	p.InfoText, err = text.New(text.WrapAtRunes())
 	if err != nil {
 		return nil, err
@@ -57,8 +49,9 @@ func NewGPUPanel() (*GPUPanel, error) {
 func (p *GPUPanel) Update(data collector.GPUData) error {
 	p.available = data.Available
 
+	p.InfoText.Reset()
+
 	if !data.Available {
-		p.InfoText.Reset()
 		p.InfoText.Write(
 			"\n\n    No GPU Detected\n\n    nvidia-smi not found",
 			text.WriteCellOpts(cell.FgColor(theme.Gray)),
@@ -81,22 +74,13 @@ func (p *GPUPanel) Update(data collector.GPUData) error {
 		}
 	}
 
-	// VRAM bar
-	vramPct := 0
-	if data.VRAMTotalMB > 0 {
-		vramPct = int(math.Round(data.VRAMUsedMB / data.VRAMTotalMB * 100))
-	}
-	if err := p.VRAMBar.Percent(clampPct(vramPct)); err != nil {
-		return err
-	}
-
 	// Info text
-	p.InfoText.Reset()
-	p.InfoText.Write("  Utilization\n", text.WriteCellOpts(cell.FgColor(theme.Gray)))
+	p.InfoText.Write("\n  Utilization\n", text.WriteCellOpts(cell.FgColor(theme.Gray)))
 	p.InfoText.Write(
-		fmt.Sprintf("    %d%%\n", data.Utilization),
+		fmt.Sprintf("    %3d%%\n\n", data.Utilization),
 		text.WriteCellOpts(cell.FgColor(theme.Green)),
 	)
+	
 	p.InfoText.Write("  Temp\n", text.WriteCellOpts(cell.FgColor(theme.Gray)))
 
 	// Color temp based on severity
@@ -107,17 +91,27 @@ func (p *GPUPanel) Update(data collector.GPUData) error {
 		tempColor = theme.Yellow
 	}
 	p.InfoText.Write(
-		fmt.Sprintf("    %d°C\n", data.Temperature),
+		fmt.Sprintf("    %3d°C\n\n", data.Temperature),
 		text.WriteCellOpts(cell.FgColor(tempColor)),
 	)
+	
 	p.InfoText.Write("  Fan Speed\n", text.WriteCellOpts(cell.FgColor(theme.Gray)))
 	p.InfoText.Write(
-		fmt.Sprintf("    %d%%\n", data.FanSpeed),
+		fmt.Sprintf("    %3d%%\n", data.FanSpeed),
 		text.WriteCellOpts(cell.FgColor(theme.White)),
 	)
+	
+	p.InfoText.Write("\n  VRAM \n", text.WriteCellOpts(cell.FgColor(theme.Cyan)))
+	
+	// VRAM text-based progress bar
+	vramPct := 0.0
+	if data.VRAMTotalMB > 0 {
+		vramPct = (data.VRAMUsedMB / data.VRAMTotalMB) * 100
+	}
+	barWidth := 20
+	p.InfoText.Write(fmt.Sprintf("  %s\n", ProgressBar(barWidth, vramPct)), text.WriteCellOpts(cell.FgColor(theme.Blue)))
 	p.InfoText.Write(
-		fmt.Sprintf("\n  VRAM  %.1f / %.1f GiB",
-			data.VRAMUsedMB/1024, data.VRAMTotalMB/1024),
+		fmt.Sprintf("  %.1f / %.1f GiB", data.VRAMUsedMB/1024, data.VRAMTotalMB/1024),
 		text.WriteCellOpts(cell.FgColor(theme.Cyan)),
 	)
 

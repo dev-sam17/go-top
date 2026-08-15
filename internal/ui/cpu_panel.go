@@ -1,4 +1,3 @@
-// Package ui constructs the termdash widgets and layout for go-top.
 package ui
 
 import (
@@ -6,9 +5,7 @@ import (
 	"math"
 
 	"github.com/mum4k/termdash/cell"
-	"github.com/mum4k/termdash/linestyle"
 	"github.com/mum4k/termdash/widgets/donut"
-	"github.com/mum4k/termdash/widgets/gauge"
 	"github.com/mum4k/termdash/widgets/text"
 
 	"github.com/themaverickhome/go-top/internal/collector"
@@ -17,48 +14,27 @@ import (
 
 // CPUPanel holds the widgets for the CPU panel.
 type CPUPanel struct {
-	Donut     *donut.Donut
-	CoreBars  []*gauge.Gauge
-	InfoText  *text.Text
+	Donut    *donut.Donut
+	InfoText *text.Text
+	maxCores int
 }
 
 // NewCPUPanel creates a new CPU panel with pre-initialized widgets.
 func NewCPUPanel(maxCores int) (*CPUPanel, error) {
-	p := &CPUPanel{}
+	p := &CPUPanel{maxCores: maxCores}
 
 	// Donut for overall CPU usage
 	d, err := donut.New(
 		donut.CellOpts(cell.FgColor(theme.HotPink)),
 		donut.Label("CPU Usage", cell.FgColor(theme.White)),
+		donut.HolePercent(60),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("creating donut: %w", err)
 	}
 	p.Donut = d
 
-	// Per-core gauge bars
-	coreColors := []cell.Color{
-		theme.Blue, theme.Blue, theme.Purple, theme.Purple,
-		theme.Magenta, theme.Magenta, theme.HotPink, theme.HotPink,
-		theme.Cyan, theme.Cyan, theme.CyanDark, theme.CyanDark,
-		theme.Green, theme.Green, theme.Yellow, theme.Yellow,
-	}
-
-	for i := 0; i < maxCores; i++ {
-		color := coreColors[i%len(coreColors)]
-		g, err := gauge.New(
-			gauge.Height(1),
-			gauge.Color(color),
-			gauge.Border(linestyle.None),
-			gauge.HideTextProgress(),
-		)
-		if err != nil {
-			return nil, fmt.Errorf("creating core gauge %d: %w", i, err)
-		}
-		p.CoreBars = append(p.CoreBars, g)
-	}
-
-	// Info text widget
+	// Info text widget for everything else
 	t, err := text.New(text.WrapAtRunes())
 	if err != nil {
 		return nil, fmt.Errorf("creating info text: %w", err)
@@ -82,22 +58,6 @@ func (p *CPUPanel) Update(data collector.CPUData) error {
 		return err
 	}
 
-	// Update per-core bars
-	for i, g := range p.CoreBars {
-		if i < len(data.PerCorePercent) {
-			corePct := int(math.Round(data.PerCorePercent[i]))
-			if corePct < 0 {
-				corePct = 0
-			}
-			if corePct > 100 {
-				corePct = 100
-			}
-			if err := g.Percent(corePct); err != nil {
-				return err
-			}
-		}
-	}
-
 	// Update info text
 	p.InfoText.Reset()
 
@@ -107,16 +67,34 @@ func (p *CPUPanel) Update(data collector.CPUData) error {
 		freq = data.FrequencyMHz
 	}
 
-	info := fmt.Sprintf("  %d-Core %d-Thread    %.2f GHz\n\n",
-		data.Cores, data.Threads, freq)
-	p.InfoText.Write(info, text.WriteCellOpts(cell.FgColor(theme.Cyan)))
+	header := fmt.Sprintf("  %-16s %7.2f GHz\n\n",
+		fmt.Sprintf("%d-Core %d-Thread", data.Cores, data.Threads), freq)
+	p.InfoText.Write(header, text.WriteCellOpts(cell.FgColor(theme.Cyan)))
 
-	// Per-core labels
-	for i := range p.CoreBars {
+	coreColors := []cell.Color{
+		theme.Blue, theme.Blue, theme.Purple, theme.Purple,
+		theme.Magenta, theme.Magenta, theme.HotPink, theme.HotPink,
+		theme.Cyan, theme.Cyan, theme.CyanDark, theme.CyanDark,
+		theme.Green, theme.Green, theme.Yellow, theme.Yellow,
+	}
+
+	// Per-core labels and smooth progress bars
+	barWidth := 20
+	for i := 0; i < p.maxCores; i++ {
+		corePct := 0.0
 		if i < len(data.PerCorePercent) {
-			label := fmt.Sprintf("  C%-2d %3.0f%%\n", i, data.PerCorePercent[i])
-			p.InfoText.Write(label, text.WriteCellOpts(cell.FgColor(theme.White)))
+			corePct = data.PerCorePercent[i]
 		}
+		
+		color := coreColors[i%len(coreColors)]
+		
+		// Write "C0 "
+		p.InfoText.Write(fmt.Sprintf("  C%-2d ", i), text.WriteCellOpts(cell.FgColor(theme.White)))
+		// Write the bar
+		barStr := ProgressBar(barWidth, corePct)
+		p.InfoText.Write(barStr, text.WriteCellOpts(cell.FgColor(color)))
+		// Write percentage
+		p.InfoText.Write(fmt.Sprintf(" %4.0f%%\n", corePct), text.WriteCellOpts(cell.FgColor(theme.Cyan)))
 	}
 
 	// Load average
