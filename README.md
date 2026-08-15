@@ -18,22 +18,34 @@ A minimal btop-like terminal system monitor built in Go.
 - Linux (primary target)
 - Optional: NVIDIA GPU with `nvidia-smi` for GPU monitoring
 
-## Build & Run
+## Installation (Global)
+
+You can instantly install the pre-compiled `gotop` binary to your system using our install script:
 
 ```bash
-go build -o go-top .
-./go-top
+curl -sL https://raw.githubusercontent.com/themaverickhome/go-top/master/install.sh | bash
 ```
+*Note: This will download the latest release and install it to `/usr/local/bin/gotop`. It will prompt for your `sudo` password to place it in the system directory.*
 
-Or run directly:
+### Updating
+
+To update `gotop` to the newest version, simply run the installation command above again!
+
+## Build From Source
+
+If you prefer to compile it yourself:
 
 ```bash
-go run .
+git clone https://github.com/themaverickhome/go-top.git
+cd go-top
+go build -o gotop .
+./gotop
 ```
 
 ## Controls
 
-- `q` or `Esc` — Quit
+- `q`, `Esc`, or `Ctrl+C` — Quit
+- `gotop --version` — Print the current installed version
 
 ## Tech Stack
 

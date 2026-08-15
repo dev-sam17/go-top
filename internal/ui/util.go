@@ -11,6 +11,8 @@ func ProgressBar(width int, percentage float64) string {
 	if width <= 0 {
 		return ""
 	}
+	if percentage > 100 {
+	}
 	if percentage < 0 {
 		percentage = 0
 	}
@@ -27,16 +29,16 @@ func ProgressBar(width int, percentage float64) string {
 	for i := 0; i < fullBlocks; i++ {
 		sb.WriteRune(blocks[8]) // full block
 	}
-	
+
 	if fullBlocks < width {
 		// Draw the partial block
 		sb.WriteRune(blocks[fractionIndex])
-		
+
 		// Fill the rest with spaces
 		for i := fullBlocks + 1; i < width; i++ {
 			sb.WriteRune(' ')
 		}
 	}
-	
+
 	return sb.String()
 }

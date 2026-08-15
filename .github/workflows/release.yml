@@ -1,0 +1,32 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*' # Trigger on tags like v1.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24' # Match the Go version in go.mod
+
+      - name: Build Binary
+        run: |
+          go build -ldflags "-X main.version=${{ github.ref_name }}" -o gotop-linux-amd64 .
+      
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: gotop-linux-amd64
+          generate_release_notes: true

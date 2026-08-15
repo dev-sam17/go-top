@@ -3,8 +3,10 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	"github.com/mum4k/termdash"
@@ -16,9 +18,20 @@ import (
 	"github.com/themaverickhome/go-top/internal/ui"
 )
 
-const refreshInterval = 1 * time.Second
+var version = "dev" // overridden by ldflags during build
+const refreshInterval = 2 * time.Second
 
 func main() {
+	// Parse version flag
+	v := flag.Bool("v", false, "prints current version")
+	vLong := flag.Bool("version", false, "prints current version")
+	flag.Parse()
+
+	if *v || *vLong {
+		fmt.Printf("gotop version %s\n", version)
+		os.Exit(0)
+	}
+
 	// Initialize terminal with 256-color support
 	t, err := tcell.New(tcell.ColorMode(terminalapi.ColorMode256))
 	if err != nil {
@@ -112,9 +125,9 @@ func main() {
 		}
 	}()
 
-	// Keyboard handler: quit on 'q' or Escape
+	// Keyboard handler: quit on 'q', Escape, or Ctrl+C
 	quitter := func(k *terminalapi.Keyboard) {
-		if k.Key == keyboard.KeyEsc || k.Key == 'q' {
+		if k.Key == keyboard.KeyEsc || k.Key == keyboard.KeyCtrlC || k.Key == 'q' || k.Key == 'Q' {
 			cancel()
 		}
 	}
