@@ -23,7 +23,7 @@ A minimal btop-like terminal system monitor built in Go.
 You can instantly install the pre-compiled `gotop` binary to your system using our install script:
 
 ```bash
-curl -sL https://raw.githubusercontent.com/themaverickhome/gotop/master/install.sh | bash
+curl -sL https://raw.githubusercontent.com/dev-sam17/gotop/master/install.sh | bash
 ```
 *Note: This will download the latest release and install it to `/usr/local/bin/gotop`. It will prompt for your `sudo` password to place it in the system directory.*
 
@@ -36,7 +36,7 @@ To update `gotop` to the newest version, simply run the installation command abo
 If you prefer to compile it yourself:
 
 ```bash
-git clone https://github.com/themaverickhome/gotop.git
+git clone https://github.com/dev-sam17/gotop.git
 cd gotop
 go build -o gotop .
 ./gotop

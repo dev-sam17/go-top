@@ -14,8 +14,8 @@ import (
 	"github.com/mum4k/termdash/terminal/tcell"
 	"github.com/mum4k/termdash/terminal/terminalapi"
 
-	"github.com/themaverickhome/gotop/internal/collector"
-	"github.com/themaverickhome/gotop/internal/ui"
+	"github.com/dev-sam17/gotop/internal/collector"
+	"github.com/dev-sam17/gotop/internal/ui"
 )
 
 var version = "dev" // overridden by ldflags during build

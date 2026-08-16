@@ -2,7 +2,7 @@
 set -e
 
 # Repository information
-REPO="themaverickhome/gotop"
+REPO="dev-sam17/gotop"
 BIN_NAME="gotop"
 ASSET_NAME="gotop-linux-amd64"
 INSTALL_DIR="/usr/local/bin"

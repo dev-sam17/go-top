@@ -7,7 +7,7 @@ import (
 	"github.com/mum4k/termdash/linestyle"
 	"github.com/mum4k/termdash/terminal/terminalapi"
 
-	"github.com/themaverickhome/gotop/internal/theme"
+	"github.com/dev-sam17/gotop/internal/theme"
 )
 
 // BuildLayout constructs the full termdash container layout.

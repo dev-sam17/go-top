@@ -6,8 +6,8 @@ import (
 	"github.com/mum4k/termdash/cell"
 	"github.com/mum4k/termdash/widgets/text"
 
-	"github.com/themaverickhome/gotop/internal/collector"
-	"github.com/themaverickhome/gotop/internal/theme"
+	"github.com/dev-sam17/gotop/internal/collector"
+	"github.com/dev-sam17/gotop/internal/theme"
 )
 
 // Footer holds the footer text widget.
