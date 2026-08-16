@@ -7,8 +7,8 @@ import (
 	"github.com/mum4k/termdash/widgets/linechart"
 	"github.com/mum4k/termdash/widgets/text"
 
-	"github.com/themaverickhome/go-top/internal/collector"
-	"github.com/themaverickhome/go-top/internal/theme"
+	"github.com/themaverickhome/gotop/internal/collector"
+	"github.com/themaverickhome/gotop/internal/theme"
 )
 
 const gpuHistoryLen = 60

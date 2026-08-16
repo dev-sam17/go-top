@@ -1,4 +1,4 @@
-// Package theme defines the btop-inspired color palette for go-top.
+// Package theme defines the btop-inspired color palette for gotop.
 package theme
 
 import "github.com/mum4k/termdash/cell"

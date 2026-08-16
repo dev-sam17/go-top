@@ -7,8 +7,8 @@ import (
 	"github.com/mum4k/termdash/cell"
 	"github.com/mum4k/termdash/widgets/text"
 
-	"github.com/themaverickhome/go-top/internal/collector"
-	"github.com/themaverickhome/go-top/internal/theme"
+	"github.com/themaverickhome/gotop/internal/collector"
+	"github.com/themaverickhome/gotop/internal/theme"
 )
 
 // MemoryPanel holds the widgets for the Memory panel.

@@ -1,4 +1,4 @@
-module github.com/themaverickhome/go-top
+module github.com/themaverickhome/gotop
 
 go 1.24.0
 

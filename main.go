@@ -1,4 +1,4 @@
-// go-top: A minimal btop-like terminal system monitor.
+// gotop: A minimal btop-like terminal system monitor.
 package main
 
 import (
@@ -14,8 +14,8 @@ import (
 	"github.com/mum4k/termdash/terminal/tcell"
 	"github.com/mum4k/termdash/terminal/terminalapi"
 
-	"github.com/themaverickhome/go-top/internal/collector"
-	"github.com/themaverickhome/go-top/internal/ui"
+	"github.com/themaverickhome/gotop/internal/collector"
+	"github.com/themaverickhome/gotop/internal/ui"
 )
 
 var version = "dev" // overridden by ldflags during build

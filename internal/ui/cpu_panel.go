@@ -8,8 +8,8 @@ import (
 	"github.com/mum4k/termdash/widgets/donut"
 	"github.com/mum4k/termdash/widgets/text"
 
-	"github.com/themaverickhome/go-top/internal/collector"
-	"github.com/themaverickhome/go-top/internal/theme"
+	"github.com/themaverickhome/gotop/internal/collector"
+	"github.com/themaverickhome/gotop/internal/theme"
 )
 
 // CPUPanel holds the widgets for the CPU panel.
