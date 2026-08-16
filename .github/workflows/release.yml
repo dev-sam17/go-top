@@ -3,7 +3,11 @@ name: Release
 on:
   push:
     tags:
-      - 'v*' # Trigger on tags like v1.0.0
+      - 'v*' # Trigger on manual tags like v1.0.0
+    branches:
+      - master
+    paths:
+      - 'VERSION'
 
 permissions:
   contents: write
@@ -15,6 +19,32 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Required to check existing tags properly
+
+      - name: Determine Version
+        id: version
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            echo "VERSION=${{ github.ref_name }}" >> $GITHUB_ENV
+          else
+            # Read from VERSION file, removing whitespace
+            VERSION=$(cat VERSION | tr -d '[:space:]')
+            echo "VERSION=$VERSION" >> $GITHUB_ENV
+          fi
+
+      - name: Create Tag (If not triggered by tag)
+        if: github.ref_type != 'tag'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --tags origin | grep -q "refs/tags/${{ env.VERSION }}"; then
+            echo "Tag ${{ env.VERSION }} already exists. Continuing release..."
+          else
+            echo "Creating tag ${{ env.VERSION }}..."
+            git tag ${{ env.VERSION }}
+            git push origin ${{ env.VERSION }}
+          fi
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -23,10 +53,11 @@ jobs:
 
       - name: Build Binary
         run: |
-          go build -ldflags "-X main.version=${{ github.ref_name }}" -o gotop-linux-amd64 .
+          go build -ldflags "-X main.version=${{ env.VERSION }}" -o gotop-linux-amd64 .
       
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.VERSION }}
           files: gotop-linux-amd64
           generate_release_notes: true
