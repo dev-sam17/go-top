@@ -50,10 +50,12 @@ func main() {
 	}
 
 	// Get initial GPU info for title
-	gpuData, _ := collector.CollectGPU()
-	gpuTitle := gpuData.Name
-	if gpuTitle == "" {
-		gpuTitle = "No GPU"
+	gpuDataSlice, _ := collector.CollectGPUs()
+	gpuTitle := "No GPU"
+	if len(gpuDataSlice) == 1 {
+		gpuTitle = gpuDataSlice[0].Name
+	} else if len(gpuDataSlice) > 1 {
+		gpuTitle = fmt.Sprintf("%d GPUs detected", len(gpuDataSlice))
 	}
 
 	// Determine core count for CPU panel
@@ -94,10 +96,10 @@ func main() {
 		cpuTitleFull = fmt.Sprintf("%s  %.0f°C", cpuTitle, cpuData.Temperature)
 	}
 
-	// Append temperature to GPU title if available
+	// Append temperature to GPU title if single GPU and temp available
 	gpuTitleFull := gpuTitle
-	if gpuData.Available && gpuData.Temperature > 0 {
-		gpuTitleFull = fmt.Sprintf("%s  %d°C", gpuTitle, gpuData.Temperature)
+	if len(gpuDataSlice) == 1 && gpuDataSlice[0].Temperature > 0 {
+		gpuTitleFull = fmt.Sprintf("%s  %d°C", gpuTitle, gpuDataSlice[0].Temperature)
 	}
 
 	// Build layout
@@ -162,9 +164,9 @@ func updateAll(
 	}
 
 	// GPU
-	gpuData, err := collector.CollectGPU()
+	gpuDataSlice, err := collector.CollectGPUs()
 	if err == nil {
-		gpuPanel.Update(gpuData)
+		gpuPanel.Update(gpuDataSlice)
 	}
 
 	// Network
